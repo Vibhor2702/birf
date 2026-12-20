@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87f52ed2203884e459f7b069f5da3d93, type: 3}
+  m_Name: LankyWebSlinger
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AbilitySet
+  id: 0
+  displayName: Lanky Web-Slinger
+  blurb: Seven feet of noodle. Swings, clings, zips.
+  menuColor: {r: 0.9, g: 0.15, b: 0.2, a: 1}
+  height: 2.6
+  radius: 0.35
+  maxHealth: 90
+  hurtboxScale: 1.1
+  walkSpeed: 4
+  runSpeed: 7.5
+  sprintSpeed: 11
+  acceleration: 45
+  deceleration: 50
+  turnSpeed: 720
+  airControl: 0.6
+  jumpHeight: 2.3
+  timeToApex: 0.42
+  fallGravityScale: 1.4
+  lowJumpGravityScale: 2
+  maxFallSpeed: 40
+  coyoteTime: 0.12
+  jumpBuffer: 0.14
+  extraAirJumps: 0
+  landSquash: 0.2
+  leanAmount: 10
+  cameraHeight: 2.1

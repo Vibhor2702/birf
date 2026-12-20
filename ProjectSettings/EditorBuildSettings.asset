@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/TestYard.unity
+    guid: 6af2ea8cbf692c64981bf4348e504077
+  - enabled: 1
     path: Assets/_Game/Scenes/Smoke.unity
     guid: ec8ed994138a7ec40aba31437351513d
   - enabled: 0

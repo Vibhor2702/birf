@@ -99,6 +99,14 @@ namespace SantaLost
             currentDistance = Defaults[(int)Mode].distance;
         }
 
+        /// <summary>Point the camera along a world heading (degrees) and pitch, e.g. for cutscenes and tests.</summary>
+        public void SetAngles(float yaw, float pitch)
+        {
+            var s = Defaults[(int)Mode];
+            Yaw = yaw;
+            Pitch = Mathf.Clamp(pitch, s.minPitch, s.maxPitch);
+        }
+
         /// <summary>Trauma-based shake: 0..1 added, squared for the actual offset, decays over about a second.</summary>
         public void Shake(float amount) => trauma = Mathf.Clamp01(trauma + amount);
 

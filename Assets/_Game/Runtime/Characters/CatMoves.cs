@@ -12,8 +12,8 @@ namespace SantaLost
         [Header("Wall run")]
         public float wallRunMinSpeed = 6f;
         public float wallRunMaxTime = 1.3f;
-        public float wallRunGravity = 0.22f;   // fraction of normal gravity
-        public float wallRunLift = 3.5f;       // upward speed when the run starts
+        public float wallRunGravity = 0.18f;   // fraction of normal gravity (tuned 2026-12-21: 0.22 sagged)
+        public float wallRunLift = 6f;         // minimum upward speed when the run starts (was 3.5: only 0.9 m high)
         [Header("Wall jump")]
         public float wallJumpAway = 8.5f;
         public float wallJumpHeight = 1.7f;
@@ -28,6 +28,7 @@ namespace SantaLost
         Vector3 wallNormal, runDir, dashDir, lastWallJumpNormal;
         float modeTime, nextWallJump, nextDash;
         bool airDashUsed;
+        bool wallRunUsed;   // one wall-run per airtime; landing or a wall-jump earns another
 
         public override int Priority => 20;
         public override string Hint => "Shift+jump along a wall: WALL-RUN   Space on a wall: WALL-JUMP   Q: DASH";
@@ -35,7 +36,7 @@ namespace SantaLost
 
         public override void Tick(float dt)
         {
-            if (Motor.IsGrounded) { airDashUsed = false; lastWallJumpNormal = Vector3.zero; }
+            if (Motor.IsGrounded) { airDashUsed = false; wallRunUsed = false; lastWallJumpNormal = Vector3.zero; }
 
             if (Input.AbilityPressed && Time.time >= nextDash && (Motor.IsGrounded || !airDashUsed)) StartDash();
 
@@ -45,7 +46,7 @@ namespace SantaLost
                 if (n != Vector3.zero && Vector3.Dot(n, lastWallJumpNormal) < 0.7f) { WallJump(n); return; }
             }
 
-            if (mode == Mode.None && !Motor.IsGrounded && Motor.Owner == null && Input.SprintHeld && Motor.HorizontalSpeed >= wallRunMinSpeed)
+            if (mode == Mode.None && !wallRunUsed && !Motor.IsGrounded && Motor.Owner == null && Input.SprintHeld && Motor.HorizontalSpeed >= wallRunMinSpeed)
             {
                 Vector3 n = FindWall(out bool side);
                 if (n != Vector3.zero && side) StartWallRun(n);
@@ -98,7 +99,9 @@ namespace SantaLost
             Vector3 along = Vector3.ProjectOnPlane(Motor.Velocity, normal);
             along.y = 0f;
             runDir = along.sqrMagnitude > 0.01f ? along.normalized : Vector3.Cross(normal, Vector3.up);
+            // fixed lift: keeping the jump's speed too made the arc ~8 m and ran her over the top of walls
             Motor.Velocity = runDir * Mathf.Max(Motor.HorizontalSpeed, Motor.Set.runSpeed) + Vector3.up * wallRunLift;
+            wallRunUsed = true;
             airDashUsed = false;
         }
 
@@ -106,6 +109,7 @@ namespace SantaLost
         {
             if (Owns) Motor.Release(this);
             mode = Mode.None;
+            wallRunUsed = false;
             Motor.ConsumeJumpBuffer();
             lastWallJumpNormal = normal;
             nextWallJump = Time.time + wallJumpCooldown;
@@ -161,6 +165,7 @@ namespace SantaLost
             base.ResetAbility();
             mode = Mode.None;
             airDashUsed = false;
+            wallRunUsed = false;
         }
     }
 }

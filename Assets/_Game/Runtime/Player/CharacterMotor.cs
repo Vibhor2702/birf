@@ -242,6 +242,13 @@ namespace SantaLost
 
             var flags = Capsule.Move(Velocity * dt);
             if ((flags & CollisionFlags.Above) != 0 && Velocity.y > 0f) Velocity.y = 0f;
+            if ((flags & CollisionFlags.Sides) != 0)
+            {
+                // blocked by a wall: keep only the speed that actually moved us (slide along it, don't store it)
+                Vector3 moved = Capsule.velocity;
+                Velocity.x = moved.x;
+                Velocity.z = moved.z;
+            }
 
             bool ground = (flags & CollisionFlags.Below) != 0 || (Velocity.y <= 0f && IsTouchingGround());
             if (Owner != null) { if (ground) MarkGrounded(); return; }

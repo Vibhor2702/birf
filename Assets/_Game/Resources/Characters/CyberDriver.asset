@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87f52ed2203884e459f7b069f5da3d93, type: 3}
+  m_Name: CyberDriver
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AbilitySet
+  id: 1
+  displayName: Cyber Driver
+  blurb: Neon jacket, overheating blaster, car on speed dial.
+  menuColor: {r: 1, g: 0.25, b: 0.8, a: 1}
+  height: 1.9
+  radius: 0.4
+  maxHealth: 100
+  hurtboxScale: 1
+  walkSpeed: 4
+  runSpeed: 7
+  sprintSpeed: 10
+  acceleration: 50
+  deceleration: 60
+  turnSpeed: 900
+  airControl: 0.45
+  jumpHeight: 1.5
+  timeToApex: 0.34
+  fallGravityScale: 1.7
+  lowJumpGravityScale: 2.2
+  maxFallSpeed: 40
+  coyoteTime: 0.12
+  jumpBuffer: 0.14
+  extraAirJumps: 0
+  landSquash: 0.25
+  leanAmount: 8
+  cameraHeight: 1.6

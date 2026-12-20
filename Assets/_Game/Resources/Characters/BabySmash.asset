@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87f52ed2203884e459f7b069f5da3d93, type: 3}
+  m_Name: BabySmash
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AbilitySet
+  id: 3
+  displayName: Baby Smash
+  blurb: Diaper. Rage. Jumps over buildings, punches cars.
+  menuColor: {r: 0.3, g: 0.75, b: 0.25, a: 1}
+  height: 1.5
+  radius: 0.55
+  maxHealth: 160
+  hurtboxScale: 1.2
+  walkSpeed: 3.5
+  runSpeed: 6
+  sprintSpeed: 8.5
+  acceleration: 28
+  deceleration: 30
+  turnSpeed: 360
+  airControl: 0.35
+  jumpHeight: 1.3
+  timeToApex: 0.32
+  fallGravityScale: 1.8
+  lowJumpGravityScale: 2
+  maxFallSpeed: 40
+  coyoteTime: 0.12
+  jumpBuffer: 0.14
+  extraAirJumps: 0
+  landSquash: 0.4
+  leanAmount: 6
+  cameraHeight: 1.25

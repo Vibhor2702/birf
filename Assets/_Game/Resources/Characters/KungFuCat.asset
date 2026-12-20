@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87f52ed2203884e459f7b069f5da3d93, type: 3}
+  m_Name: KungFuCat
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AbilitySet
+  id: 2
+  displayName: Kung-Fu Cat
+  blurb: Fastest paws in town. Wall-runs, dashes, kicks.
+  menuColor: {r: 1, g: 0.6, b: 0.1, a: 1}
+  height: 1.3
+  radius: 0.3
+  maxHealth: 80
+  hurtboxScale: 0.7
+  walkSpeed: 4.5
+  runSpeed: 8.5
+  sprintSpeed: 13
+  acceleration: 70
+  deceleration: 80
+  turnSpeed: 1080
+  airControl: 0.65
+  jumpHeight: 1.9
+  timeToApex: 0.33
+  fallGravityScale: 1.7
+  lowJumpGravityScale: 2.4
+  maxFallSpeed: 40
+  coyoteTime: 0.12
+  jumpBuffer: 0.14
+  extraAirJumps: 0
+  landSquash: 0.3
+  leanAmount: 14
+  cameraHeight: 1.05

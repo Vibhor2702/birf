@@ -1,8 +1,8 @@
 # BUILD LOG
 
 ## Current status
-- **Phase:** 0 gate **passed** (2026-12-21). Phase 1 code written and compiling, not yet played.
-- **Build sizes:** WebGL release 9.2 MB (Brotli). **FPS:** Editor 60. Browser not measured yet (the test tab was in the background, so it was throttled).
+- **Phase:** 1 tested in the Editor (2026-12-21): measurements pass, feel not yet judged by a human. Next: Phase 2.
+- **Build sizes:** WebGL release 9.3 MB (Brotli, test yard). **FPS:** Editor 60. Browser not measured yet (the test tab was in the background, so it was throttled).
 - **Repository:** https://github.com/Vibhor2702/birf (public; never commit real photos or the personal message)
 - **Cut list (cut from the top):** rebinding, side activities, cosmetics, extra NPC gags, traffic AI polish, first-person camera in levels, top-down camera, extra enemy types, Level 2 route variants.
 - **Cut so far:** nothing.
@@ -25,6 +25,36 @@
 | 9 | optimise, playtest, ship | **WebGL size** | measure every phase, 100 MB budget |
 
 **Already known limits.** My input tools could not hold the right mouse button last time, so the template's swing has never been tested. Swing and driving feel need your hands on them too.
+
+---
+
+## [2026-12-21 03:30] Phase 1: motor, cameras, Kung-Fu Cat (tested in the Editor)
+**Prompt asked:** one `CharacterMotor` with a state machine, a camera service with all 6 modes, the Kung-Fu Cat in a greybox. Gate: movement feels good, camera never clips.
+
+**What was built / changed**
+- `Santa Lost > Setup > Phase 1` creates `Resources/Characters/*.asset` (the 4 ability sets), the base materials and `Scenes/TestYard.unity` (now first in the build list).
+- Motor fix: hitting a wall now removes the blocked speed. Before, the motor kept 13 m/s while standing against a block.
+- Cat wall-run retuned: fixed lift 6 m/s and 0.18 gravity (0.22 and 3.5 only reached 0.9 m; carrying the jump speed reached 8 m and ran over the wall). Only one wall-run per airtime, renewed by landing or a wall-jump.
+- `CameraService.SetAngles` for cutscenes and tests.
+
+**Verification evidence** (Editor Play Mode; measured with frame-accurate input scripts in `AgentScripts/`, which are not shipped)
+- Run 8.5 m/s, sprint 13.0 m/s, stop within 0.5 s, jump apex about 1.8 m at 0.3 s (designed 1.9 m / 0.33 s).
+- Wall-run: arc to 3.0 m, about 14.5 m/s along the wall, ends cleanly.
+- Wall-jump shaft (3 m wide, 16 m high): 13 alternating wall-jumps, about 1.1 m each, reached the top.
+- Dash: 4.8 m on the ground, 4.7 m in the air, a single air dash per airtime.
+- Camera: 0 clipping frames out of 300 per mode (Orbit, Shoulder, FarChase, TopDown, Fixed) while walking the 2.2 m tunnel and the pillar maze with a full camera turn. The closest approach was 0.41 m, and the body hides itself there. First-person was not part of this test.
+- Console: 0 errors, 0 warnings from the game code. Screenshots: `Screenshots/p1_spawn.png`, `Screenshots/p1_cam_*.png`.
+- Testing note: with the mouse captured, real mouse movement turns the camera mid-test. The test scripts free the cursor and set the camera heading first.
+
+**Known issues / not verified**
+- "Feels good" is a judgement only you can make by playing. These are measurements, not feel.
+- Gamepad untested (no pad connected).
+- Wall-run needs Shift held. Maybe it should trigger from speed alone; decide after you play.
+- Karate combos and the flying kick wait for the combat timeline (Phase 2).
+
+**Next**
+1. Measure browser fps on the test yard build. Tried: it renders correctly, but the browser throttled the hidden window to about 1 fps, so no real number yet.
+2. Phase 2: web swing, car + gun, charged jump + smash, and the combat timeline.
 
 ---
 

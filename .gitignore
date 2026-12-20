@@ -30,3 +30,7 @@ crashlytics-build.properties
 _refs/
 # Machine-local tooling
 .claude/settings.local.json
+
+# Agent test probes (outside Assets, not shipped)
+AgentScripts/
+Screenshots/*_tmp*
