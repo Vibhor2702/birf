@@ -16,6 +16,8 @@ namespace SantaLost
         public static SceneFlow Scenes { get; private set; }
         public static PersonalService Personal { get; private set; }
         public static RetroScreen Retro { get; private set; }
+        public static GameInput Input { get; private set; }
+        public static CameraService Camera { get; private set; }
 
         // The project enters Play Mode without a domain reload, so statics must be cleared by hand.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -29,6 +31,9 @@ namespace SantaLost
             Scenes = null;
             Personal = null;
             Retro = null;
+            Input?.DisableAll();
+            Input = null;
+            Camera = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -47,7 +52,10 @@ namespace SantaLost
             Audio = go.AddComponent<AudioService>();
             Personal = go.AddComponent<PersonalService>();
             Retro = go.AddComponent<RetroScreen>();
+            Input = new GameInput();
+            Camera = go.AddComponent<CameraService>();
             go.AddComponent<DebugMenu>();
+            GameInput.LookSensitivity = Save.Data.settings.lookSensitivity;
 
             Audio.ApplyVolumes(Save.Data.settings);
             Retro.SetMode(Save.Data.settings.retroMode);

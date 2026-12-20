@@ -6,9 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/Smoke.unity
+    guid: ec8ed994138a7ec40aba31437351513d
+  - enabled: 0
     path: Assets/_SantaChaos/Scenes/Main.unity
     guid: 788036a5a8a65aa44997bb67966ee915
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
