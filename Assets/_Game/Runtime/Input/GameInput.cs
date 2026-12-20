@@ -7,6 +7,7 @@ namespace SantaLost
     /// Every binding in the game, built in code as three action maps: Gameplay, Driving and UI.
     /// Keyboard + mouse and gamepad both work. Gameplay code reads the properties below, never devices.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public sealed class GameInput
     {
         public readonly InputActionMap Gameplay, Driving, UI;

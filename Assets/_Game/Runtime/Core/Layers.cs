@@ -9,6 +9,7 @@ namespace SantaLost
     ///   2 Ignore Raycast the player and the car they drive (camera, aiming and AI line-of-sight rays skip it)
     ///   4 Water          trigger volumes only (kill planes, checkpoints, gates)
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public static class Layers
     {
         public const int Default = 0;

@@ -1,8 +1,9 @@
 # BUILD LOG
 
 ## Current status
-- **Phase:** 0, code written, gate **not passed**. Blocked on the Unity sign-in and licence.
-- **Build sizes:** none yet. **FPS:** none yet.
+- **Phase:** 0 gate **passed** (2026-12-21). Phase 1 code written and compiling, not yet played.
+- **Build sizes:** WebGL release 9.2 MB (Brotli). **FPS:** Editor 60. Browser not measured yet (the test tab was in the background, so it was throttled).
+- **Repository:** https://github.com/Vibhor2702/birf (public; never commit real photos or the personal message)
 - **Cut list (cut from the top):** rebinding, side activities, cosmetics, extra NPC gags, traffic AI polish, first-person camera in levels, top-down camera, extra enemy types, Level 2 route variants.
 - **Cut so far:** nothing.
 
@@ -24,6 +25,37 @@
 | 9 | optimise, playtest, ship | **WebGL size** | measure every phase, 100 MB budget |
 
 **Already known limits.** My input tools could not hold the right mouse button last time, so the template's swing has never been tested. Swing and driving feel need your hands on them too.
+
+---
+
+## [2026-12-21 02:40] Phase 0: gate passed, Phase 1 started
+**Prompt asked:** a trivial WebGL build that loads in a browser and lets you move a cube.
+
+**What was built**
+- Phase 1 runtime code: `GameInput` (Gameplay / Driving / UI maps, keyboard + gamepad), `CharacterMotor` (Grounded, Airborne, WallClimb, WallRun, Swinging, Driving, Stunned, Dead), `AbilitySet` data, `PlayerAbility` base, `CameraService` (Orbit, Shoulder, FarChase, FirstPerson, TopDown, Fixed) with shared collision, shake and hit-stop, `CameraRules`, `CatMoves` (wall-run, wall-jump, dash), `ProceduralRig`, `CharacterBodies`, `PlayerRig`, `PlayerSpawner`.
+- Editor: `TestYardBuilder` (ramps at 20/35/55 degrees, 3-9 m gaps, wall-run walls, a wall-jump shaft, a low tunnel, a pillar maze) and `Greybox` material assets.
+
+**Deviations / decisions**
+- Unity Pipeline package upgraded from 0.5.0-exp.1 to 1.2.0, because the installed CLI needs it.
+- Types with statics are marked `[NoAutoStaticsCleanup]`. They reset themselves because the project skips the domain reload.
+- Remote added at your request: `origin` = github.com/Vibhor2702/birf.
+
+**Verification evidence**
+- Unity licence: Unity Personal, activated through the CLI after signing in to the Hub account.
+- Editor: Phase 0 setup ran, 0 console errors. In Play Mode, simulated D and W keys moved the cube to x 7.4, z 4.3 at 60 fps; JSON loaded; Retro Soft on. Screenshots: `Screenshots/p0_editor_before.png`, `Screenshots/p0_editor_after.png`.
+- WebGL release build: succeeded, 9.8 MB, then 9.2 MB after the rebuild.
+- Browser (the app's built-in Chromium, Intel UHD GPU): the scene renders, Retro Mode created its texture once, and key presses moved the cube (x 0.0 to 0.1). The first build showed only the sky at 2 fps; the rebuild with the diagnostic counter renders correctly. The cause of the first failure is **not confirmed**: it may have been the hidden, throttled tab.
+- Phase 1: compiles in the Editor and with the offline compiler, 0 errors. Not played.
+
+**Known issues / not verified**
+- Browser fps not measured with the tab in front.
+- The first browser run's blank scene is unexplained.
+- About 90 static-field warnings remain in the old template in `Assets/_SantaChaos`. They go away when it is deleted after porting.
+
+**Next**
+1. Run the Phase 1 setup and play the test yard with the Cat; tune movement and check the camera in the tunnel and the pillars.
+2. Measure browser fps with the game tab in front.
+3. Phase 2: the other three characters.
 
 ---
 

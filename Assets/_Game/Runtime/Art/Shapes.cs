@@ -7,6 +7,7 @@ namespace SantaLost
     /// Placeholder art: flat-colour materials (cached per colour so batching works) and primitive builders.
     /// Base materials live in Resources/Materials so their shaders survive WebGL build stripping.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public static class Shapes
     {
         static Material litBase, unlitBase;

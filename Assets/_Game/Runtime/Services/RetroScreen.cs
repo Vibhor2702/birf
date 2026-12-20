@@ -16,6 +16,9 @@ namespace SantaLost
 
         public RetroMode Mode { get; private set; }
 
+        /// <summary>How many times the low-res target was (re)created. Should stay tiny; shown by the smoke test.</summary>
+        public int Rebuilds { get; private set; }
+
         Canvas canvas;
         RawImage image;
         Camera source, backdrop;
@@ -66,6 +69,7 @@ namespace SantaLost
             if (texture != null && cam == source && w == width && h == height) return;
 
             Release();
+            Rebuilds++;
             source = cam;
             width = w;
             height = h;

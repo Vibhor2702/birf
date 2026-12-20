@@ -6,6 +6,7 @@ namespace SantaLost
     /// Creates the small, fixed set of persistent services before the first scene loads.
     /// This is the only place services are created. Reach them through App.Save, App.Audio and so on.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public sealed class App : MonoBehaviour
     {
         public static App Instance { get; private set; }

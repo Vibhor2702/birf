@@ -24,6 +24,7 @@ namespace SantaLost
                 if (k.dKey.isPressed || k.rightArrowKey.isPressed) move.x += 1f;
                 if (k.aKey.isPressed || k.leftArrowKey.isPressed) move.x -= 1f;
                 if (k.spaceKey.wasPressedThisFrame) App.Audio.Play(Sfx.Jump);
+                if (k.rKey.wasPressedThisFrame) App.Retro.SetMode((RetroMode)(((int)App.Retro.Mode + 1) % 3));
             }
             if (Gamepad.current != null) move += Gamepad.current.leftStick.ReadValue();
 
@@ -38,8 +39,9 @@ namespace SantaLost
             Vector3 p = transform.position;
             readout.text = "SMOKE TEST for " + App.Personal.Data.birthdayPersonName +
                            "\nWASD moves the cube   x " + p.x.ToString("0.0") + "  z " + p.z.ToString("0.0") +
-                           "\n" + (1f / smoothed).ToString("0") + " fps   retro " + App.Retro.Mode +
-                           "   json " + (App.Personal.Ready ? "ready" : "loading");
+                           "\n" + (1f / smoothed).ToString("0") + " fps   retro " + App.Retro.Mode + " (R)  rebuilds " +
+                           App.Retro.Rebuilds + "   json " + (App.Personal.Ready ? "ready" : "loading") +
+                           "\n" + Screen.width + "x" + Screen.height + "  " + SystemInfo.graphicsDeviceType;
         }
     }
 }

@@ -9,6 +9,7 @@ namespace SantaLost.EditorTools
     /// Editor-time greybox building: saved scenes must reference material assets, not runtime materials,
     /// so every colour gets one shared asset in Assets/_Game/Art/Greybox (also keeps draw calls batchable).
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public static class Greybox
     {
         const string Dir = "Assets/_Game/Art/Greybox";

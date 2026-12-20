@@ -18,6 +18,7 @@ namespace SantaLost
     /// Collision rule for every mode: sphere-cast from the target's head to the wanted position and stop short
     /// of the first hit; if that leaves the camera inside the character, the character's renderers are hidden.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public sealed class CameraService : MonoBehaviour
     {
         public static readonly CameraModeSettings[] Defaults =

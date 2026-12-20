@@ -9,6 +9,7 @@ namespace SantaLost
     /// F1 in the Editor and development builds, Ctrl+Shift+F1 in release builds.
     /// Systems add their own buttons with DebugMenu.Register, so this file never needs to know about them.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public sealed class DebugMenu : MonoBehaviour
     {
         struct Entry { public string Label; public Action Run; }

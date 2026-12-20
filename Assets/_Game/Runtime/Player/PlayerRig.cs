@@ -7,6 +7,7 @@ namespace SantaLost
     /// The player object: builds motor + body + abilities for a character, feeds input to the motor
     /// (camera-relative), and handles camera mode and cursor capture. One per scene, spawned by PlayerSpawner.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand: no domain reload
     public sealed class PlayerRig : MonoBehaviour
     {
         public static PlayerRig Current { get; private set; }
