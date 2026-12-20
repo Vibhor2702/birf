@@ -12,6 +12,8 @@ namespace SantaChaos
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            // Legacy template: only runs in its own scene while its parts are ported to Assets/_Game.
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Main") return;
             if (Object.FindAnyObjectByType<DisableSantaChaosBootstrap>() != null) return;
             if (Object.FindAnyObjectByType<GameManager>() != null) return;
             new GameObject("[SantaChaos] GameManager").AddComponent<GameManager>();

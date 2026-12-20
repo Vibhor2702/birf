@@ -1,0 +1,14 @@
+{
+  "birthdayPersonName": "Birthday Legend",
+  "nickname": "The Chosen One",
+  "age": 0,
+  "message": "Santa crashed his sleigh, lost every gift and somehow still found you. Have an unreasonably good birthday.",
+  "insideJokes": [
+    "The duck knows what you did.",
+    "Nobody asked the cone, but the cone has opinions.",
+    "This billboard is contractually obliged to compliment you."
+  ],
+  "photoPaths": [],
+  "favoriteColors": ["#FF4FA3", "#37E6FF", "#FFC93C"],
+  "closingLine": "Happy birthday!"
+}

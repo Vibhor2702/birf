@@ -1,0 +1,7 @@
+{
+    "name": "Game.Editor",
+    "rootNamespace": "SantaLost.EditorTools",
+    "references": ["Game.Runtime", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
