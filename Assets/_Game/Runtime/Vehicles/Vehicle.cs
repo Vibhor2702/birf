@@ -36,9 +36,9 @@ namespace SantaLost
             body = GetComponent<Rigidbody>();
             if (handling == null) handling = CarHandling.Default();
             body.mass = handling.mass;
-            body.centerOfMass = new Vector3(0f, 0.25f, 0f);
+            body.centerOfMass = new Vector3(0f, 0.45f, 0f);
             body.linearDamping = 0.05f;
-            body.angularDamping = 2.5f;
+            body.angularDamping = 1.2f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         }
@@ -63,47 +63,96 @@ namespace SantaLost
             body.angularVelocity = Vector3.zero;
         }
 
+        // Suspension: wheel contact sits at local y = 0, the body rides clear above it on four springs.
+        const float RayTop = 0.9f;              // ray start above the contact point
+        const float ExtraGravity = 10f;         // snappier falls than plain gravity
+
         void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            float steerInput = Steer;
             if (PlayerDriving && App.Input != null)
             {
-                Steer = App.Input.Steer;
+                steerInput = App.Input.Steer;
                 Throttle = App.Input.Throttle;
                 Handbrake = App.Input.HandbrakeHeld;
+                // ease the wheel over instead of snapping full lock from a key press; centre faster than it turns
+                float rate = Mathf.Abs(steerInput) < 0.05f ? 7f : 4.5f;
+                Steer = Mathf.MoveTowards(Steer, steerInput, rate * dt);
             }
 
+            // springs and dampers push the body up at each wheel, so small bumps never touch the bodywork
+            float gravity = -Physics.gravity.y + ExtraGravity;
+            float k = handling.springHz * 2f * Mathf.PI;
+            k = k * k / 4f;                                                      // per wheel, per unit mass
+            float damp = 2f * handling.springDamping * handling.springHz * 2f * Mathf.PI / 4f;
+            float natural = RayTop + gravity / (4f * k);                         // so it settles with wheels at y = 0
             int grounded = 0;
+            Vector3 groundNormal = Vector3.zero;
             for (int i = 0; i < wheels.Length; i++)
             {
-                Vector3 origin = transform.TransformPoint(wheels[i] + Vector3.up * 0.6f);
-                if (Physics.Raycast(origin, -transform.up, 0.6f + handling.rideHeight + 0.2f, ~(1 << Layers.Triggers), QueryTriggerInteraction.Ignore))
+                Vector3 origin = transform.TransformPoint(wheels[i] + Vector3.up * RayTop);
+                bool touch = Physics.Raycast(origin, -transform.up, out var hit, natural + 0.15f, ~((1 << Layers.Triggers) | (1 << Layers.Player)), QueryTriggerInteraction.Ignore)
+                             && hit.rigidbody != body;
+                float drop = touch ? hit.distance - RayTop : 0.15f;
+                if (touch)
+                {
                     grounded++;
+                    groundNormal += hit.normal;
+                    float compression = natural - hit.distance;
+                    if (compression > 0f)
+                    {
+                        float speed = Vector3.Dot(body.GetPointVelocity(origin), transform.up);
+                        float push = Mathf.Max(0f, k * compression - damp * speed);
+                        body.AddForceAtPosition(transform.up * push * body.mass, origin, ForceMode.Force);
+                    }
+                }
+                wheelDrop[i] = Mathf.Lerp(wheelDrop[i], drop, 1f - Mathf.Exp(-25f * dt));
             }
+            Grounded = grounded >= 2;
+            body.AddForce(Vector3.down * ExtraGravity, ForceMode.Acceleration);
 
             Vector3 v = body.linearVelocity;
             float fwd = Vector3.Dot(v, transform.forward);
             float top = PlayerDriving ? handling.topSpeed : handling.aiTopSpeed;
-            if (grounded >= 2)
+            Vector3 omega = body.angularVelocity;
+            if (Grounded)
             {
-                if (Throttle > 0.01f && fwd < top) body.AddForce(transform.forward * Throttle * handling.acceleration, ForceMode.Acceleration);
+                Vector3 normal = (groundNormal / grounded).normalized;
+                Vector3 nose = Vector3.ProjectOnPlane(transform.forward, normal).normalized;
+
+                // strong pull off the line that tapers toward top speed
+                float drive = 0f;
+                if (Throttle > 0.01f) drive = Throttle * handling.acceleration * Mathf.Clamp01(1.15f - Mathf.Max(0f, fwd) / top);
                 else if (Throttle < -0.01f)
-                {
-                    if (fwd > 0.5f) body.AddForce(-transform.forward * handling.brake * -Throttle, ForceMode.Acceleration);
-                    else if (fwd > -handling.reverseSpeed) body.AddForce(transform.forward * Throttle * handling.acceleration * 0.6f, ForceMode.Acceleration);
-                }
-                else body.AddForce(-transform.forward * fwd * 0.4f, ForceMode.Acceleration);   // rolling resistance
+                    drive = fwd > 0.5f ? Throttle * handling.brake : fwd > -handling.reverseSpeed ? Throttle * handling.acceleration * 0.6f : 0f;
+                else drive = -fwd * 0.5f;
+                if (Handbrake) drive -= fwd * 0.7f;
+                body.AddForce(nose * drive, ForceMode.Acceleration);
 
-                // steering scales with speed so a parked car cannot spin on the spot; reverses when backing up
-                float steerFactor = Mathf.Clamp(fwd / 8f, -1f, 1f);
-                body.MoveRotation(body.rotation * Quaternion.Euler(0f, Steer * handling.turnRate * steerFactor * dt, 0f));
+                // turn by yaw rate: responsive at low speed, calmer near top speed, sharper on the handbrake
+                float ratio = Mathf.Clamp01(Mathf.Abs(fwd) / handling.topSpeed);
+                float authority = Mathf.Clamp(fwd / 5f, -1f, 1f) * Mathf.Lerp(1f, 0.5f, ratio) * (Handbrake ? 1.35f : 1f);
+                float wanted = Steer * handling.turnRate * Mathf.Deg2Rad * authority;
+                float yaw = Vector3.Dot(omega, normal);
+                body.angularVelocity = omega + normal * (wanted - yaw) * Mathf.Min(1f, handling.steerResponse * dt);
 
-                float grip = Handbrake ? handling.handbrakeGrip : handling.grip;
-                Vector3 side = transform.right * Vector3.Dot(v, transform.right);
-                body.AddForce(-side * grip, ForceMode.Acceleration);
-                if (Handbrake) body.AddForce(-transform.forward * fwd * 0.6f, ForceMode.Acceleration);
+                // tyres: bleed sideways slide and hand part of it back as forward speed, so corners keep momentum
+                Vector3 right = Vector3.Cross(normal, nose);
+                float slide = Vector3.Dot(v, right);
+                float bite = Mathf.Min(1f, (Handbrake ? handling.handbrakeGrip : handling.grip) * dt);
+                Vector3 change = -right * slide * bite;
+                if (Throttle > 0.1f && fwd < top) change += nose * Mathf.Abs(slide) * bite * 0.6f;
+                body.AddForce(change, ForceMode.VelocityChange);
+                Sliding = Mathf.Abs(slide) > 4f;
             }
-            body.AddForce(-transform.up * handling.downforce, ForceMode.Acceleration);
+            else
+            {
+                Sliding = false;
+                // in the air: level out gently so jumps land on the wheels
+                Vector3 fix = Vector3.Cross(transform.up, Vector3.up);
+                body.AddTorque(fix * 6f - new Vector3(omega.x, 0f, omega.z) * 1.5f, ForceMode.Acceleration);
+            }
 
             if (Vector3.Dot(transform.up, Vector3.up) < 0.2f)
             {
@@ -116,6 +165,34 @@ namespace SantaLost
                 }
             }
             else upsideDown = 0f;
+        }
+
+        public bool Grounded { get; private set; }
+        public bool Sliding { get; private set; }
+
+        // ---------------------------------------------------------------- looks: body roll, wheels that steer, spin and hop
+        readonly float[] wheelDrop = new float[4];
+        readonly Transform[] wheelVisual = new Transform[4];
+        Transform shell;
+        Vector3 lastVelocity, sway;
+        float spin;
+
+        void LateUpdate()
+        {
+            if (shell == null) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            Vector3 local = transform.InverseTransformDirection((body.linearVelocity - lastVelocity) / dt);
+            lastVelocity = body.linearVelocity;
+            sway = Vector3.Lerp(sway, Vector3.ClampMagnitude(local, 40f), 1f - Mathf.Exp(-6f * dt));
+            shell.localRotation = Quaternion.Euler(-sway.z * 0.16f, 0f, sway.x * 0.2f);
+            spin = Mathf.Repeat(spin + ForwardSpeed / 0.4f * Mathf.Rad2Deg * dt, 360f);
+            for (int i = 0; i < 4; i++)
+            {
+                if (wheelVisual[i] == null) continue;
+                wheelVisual[i].localPosition = wheels[i] + Vector3.up * (0.4f - Mathf.Clamp(wheelDrop[i], -0.2f, 0.2f));
+                wheelVisual[i].localRotation = Quaternion.Euler(0f, i < 2 ? Steer * 28f : 0f, 0f) * Quaternion.Euler(spin, 0f, 0f);
+            }
         }
 
         void OnCollisionEnter(Collision c)
@@ -152,22 +229,28 @@ namespace SantaLost
             go.transform.SetPositionAndRotation(position, rotation);
             var t = go.transform;
             var box = go.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, 0.85f, 0f);
-            box.size = new Vector3(2f, 1.1f, 4.2f);
+            box.center = new Vector3(0f, 1.08f, 0f);   // bottom at 0.63 m: only the wheel rays touch the road
+            box.size = new Vector3(1.9f, 0.9f, 4.1f);
             box.sharedMaterial = Slick;
 
-            Shapes.Box(t, "Body", new Vector3(0f, 0.8f, 0f), new Vector3(2f, 0.7f, 4.2f), paint, false);
-            Shapes.Box(t, "Cabin", new Vector3(0f, 1.4f, -0.3f), new Vector3(1.75f, 0.6f, 2.1f), new Color(0.15f, 0.2f, 0.3f), false);
-            foreach (var w in wheels)
-                Shapes.Tube(t, "Wheel", w + Vector3.up * 0.4f, new Vector3(0.8f, 0.14f, 0.8f), new Color(0.08f, 0.08f, 0.08f)).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            Shapes.GlowBox(t, "HeadL", new Vector3(-0.65f, 0.9f, 2.1f), new Vector3(0.4f, 0.2f, 0.05f), new Color(1f, 1f, 0.8f));
-            Shapes.GlowBox(t, "HeadR", new Vector3(0.65f, 0.9f, 2.1f), new Vector3(0.4f, 0.2f, 0.05f), new Color(1f, 1f, 0.8f));
-            Shapes.GlowBox(t, "Tail", new Vector3(0f, 0.9f, -2.1f), new Vector3(1.6f, 0.12f, 0.05f), Color.red);
+            var s = Shapes.Empty(t, "Shell");
+            Shapes.Box(s, "Body", new Vector3(0f, 0.8f, 0f), new Vector3(2f, 0.7f, 4.2f), paint, false);
+            Shapes.Box(s, "Cabin", new Vector3(0f, 1.4f, -0.3f), new Vector3(1.75f, 0.6f, 2.1f), new Color(0.15f, 0.2f, 0.3f), false);
+            Shapes.GlowBox(s, "HeadL", new Vector3(-0.65f, 0.9f, 2.1f), new Vector3(0.4f, 0.2f, 0.05f), new Color(1f, 1f, 0.8f));
+            Shapes.GlowBox(s, "HeadR", new Vector3(0.65f, 0.9f, 2.1f), new Vector3(0.4f, 0.2f, 0.05f), new Color(1f, 1f, 0.8f));
+            Shapes.GlowBox(s, "Tail", new Vector3(0f, 0.9f, -2.1f), new Vector3(1.6f, 0.12f, 0.05f), Color.red);
             go.AddComponent<Rigidbody>();
             var v = go.AddComponent<Vehicle>();
             v.handling = Resources.Load<CarHandling>("Cars/Default");
             if (v.handling == null) v.handling = CarHandling.Default();
             v.Awake();
+            v.shell = s;
+            for (int i = 0; i < 4; i++)
+            {
+                v.wheelVisual[i] = Shapes.Empty(t, "Wheel", wheels[i] + Vector3.up * 0.4f);
+                Shapes.Tube(v.wheelVisual[i], "Tyre", Vector3.zero, new Vector3(0.8f, 0.14f, 0.8f), new Color(0.08f, 0.08f, 0.08f)).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                Shapes.Box(v.wheelVisual[i], "Hub", Vector3.zero, new Vector3(0.3f, 0.5f, 0.12f), new Color(0.75f, 0.75f, 0.8f), false);
+            }
             return v;
         }
 

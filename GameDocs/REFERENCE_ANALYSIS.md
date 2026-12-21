@@ -95,6 +95,13 @@ AttackEventType { Hitbox, Invulnerable, CancelWindow, Move, Shake, HitStop, Soun
 
 **Decision: adapt** the controls, the "anchor must be above you" rule and the camera lag. **Reject** the spring: we use a fixed-length rope constraint in the motor.
 
+**Second look (2026-12-21), after the first swing felt awkward**
+- Rejecting the spring was a mistake: the spring is what makes each swing start with a yank. The scene data was also unpacked, only to read tuning numbers (run 5, sprint 10, camera follow 0.2, pitch limit 35). No models, textures, animations or sounds were used.
+- **Now adopted as ideas, written as our own code with our own numbers:** the web shortens on attach, a steady push plus lift while the anchor is well overhead, timed release, a trailing camera.
+- **Still ours:** automatic anchor choice, heading hold, street clearance, wall glance and run-up, chaining.
+- thunderclap: a sprint that builds into a damaging charge (Baby). gta-reversed: per-wheel spring force with limited damping (car).
+- Articles: [Spider-Man design analysis](https://gamedeveloper.com/design/marvel-s-spider-man-design-analysis), [The Poor Man's Character Controller](https://www.gamedeveloper.com/design/the-poor-man-s-character-controller), [Custom car controller](https://maydave.github.io/posts/CusomCarController).
+
 ---
 
 ## Comparison
@@ -105,12 +112,12 @@ AttackEventType { Hitbox, Invulnerable, CancelWindow, Move, Shake, HitStop, Soun
 | thunderclap | jump from height + time, state props, surface hit effects | embedded scripts, fracture | `JumpArc`, `BreakableProp`, `LevelObjective` |
 | SilentHill ports | additive synth, fog as art direction | real-time audio callback | `SfxSynth` pre-rendered clips, fog profiles |
 | DSAnimStudio | enter / active / exit event windows | editor, file format, any code | `AttackDef` + `AttackRunner` |
-| Spider-Man zip | click to anchor, camera lag, timed release | spring joint, force jumps | rope constraint in `CharacterMotor` |
+| Spider-Man zip | click to anchor, web that pulls in, push and lift, camera lag, timed release | physics joint, force jumps | `LankySwing` |
 
 ## Final architecture decisions
 
-- **Swing:** position-based rope. Integrate velocity with gravity and steering, clamp the next position to the rope length, derive velocity from the corrected position. Aim assist prefers anchors ahead of and above the player.
-- **Car:** Rigidbody box with four ground rays, separate forward and sideways grip, handbrake lowers side grip. The same component drives traffic.
+- **Swing:** `LankySwing`. An elastic web that shortens on attach, with push, lift, heading hold and automatic release. Anchors are scored by how close they are to a point ahead of and above the player.
+- **Car:** Rigidbody box with four sprung wheel rays, separate forward and sideways grip, handbrake lowers side grip. The same component drives traffic.
 - **Combat timeline:** `AttackDef` as above, shared by players, lankies and the boss.
 - **NPCs:** state machine (Walk, Idle, Confused, Flee, Ragdoll) on sidewalk nodes, pooled.
 - **Camera:** one service, six modes, one shared collision step, one shared trauma-based shake.

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SantaLost
 {
@@ -47,6 +48,7 @@ namespace SantaLost
             Layers.SetRecursive(go, Layers.Player);
             rig.Motor.Teleport(position, rotation);
             rig.Motor.Landed += rig.OnLanded;
+            rig.Body.Step += rig.OnStep;
             rig.Motor.Jumped += () => App.Audio.Play(Sfx.Jump, 0.6f);
 
             Current = rig;
@@ -72,8 +74,25 @@ namespace SantaLost
             if (Current == this) Current = null;
         }
 
+        void OnStep(float speed01)
+        {
+            bool heavy = Set.id == CharacterId.BabySmash;
+            App.Audio.PlayAt(Sfx.Land, transform.position, (heavy ? 0.3f : 0.07f) * (0.4f + 0.6f * speed01), 0.15f);
+            if (heavy && speed01 > 0.45f) App.Camera.Shake(0.05f + 0.08f * speed01);
+        }
+
+        float nextDust;
+
+        void Dust()
+        {
+            if (!Motor.Skidding || Time.time < nextDust) return;
+            nextDust = Time.time + 0.05f;
+            Effects.Pop(transform.position + Random.insideUnitSphere * 0.2f, 0.45f, new Color(0.85f, 0.85f, 0.85f));
+        }
+
         void OnLanded(float speed)
         {
+            if (speed > 9f) Effects.Ring(transform.position + Vector3.up * 0.05f, Mathf.Clamp(speed * 0.06f, 0.5f, 1.6f), new Color(0.85f, 0.85f, 0.85f));
             if (speed < 6f) return;
             App.Audio.PlayAt(Sfx.Land, transform.position, Mathf.Clamp01(speed / 20f));
             if (speed > 14f) App.Camera.Shake(Mathf.Clamp01(speed / 50f));
@@ -99,6 +118,7 @@ namespace SantaLost
             if (input.PausePressed) SetCursorLocked(false);
             if (input.CameraModePressed) App.Camera.CycleMode();
 
+            Dust();
             Vector2 stick = input.Move;
             float yaw = App.Camera.Yaw * Mathf.Deg2Rad;
             Vector3 fwd = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));

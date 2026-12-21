@@ -15,11 +15,12 @@ MonoBehaviour:
   mass: 1100
   topSpeed: 32
   aiTopSpeed: 11
-  acceleration: 22
+  acceleration: 26
   reverseSpeed: 10
   brake: 30
   turnRate: 120
   grip: 8
-  handbrakeGrip: 1.5
-  downforce: 12
-  rideHeight: 0.55
+  handbrakeGrip: 1.8
+  steerResponse: 9
+  springHz: 2.4
+  springDamping: 0.45

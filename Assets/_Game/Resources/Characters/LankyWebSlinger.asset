@@ -21,12 +21,13 @@ MonoBehaviour:
   maxHealth: 90
   hurtboxScale: 1.1
   walkSpeed: 4
-  runSpeed: 7.5
-  sprintSpeed: 11
-  acceleration: 45
-  deceleration: 50
+  runSpeed: 8
+  sprintSpeed: 12
+  sprintBuildTime: 0.5
+  acceleration: 42
+  deceleration: 48
   turnSpeed: 720
-  airControl: 0.6
+  airControl: 0.7
   jumpHeight: 2.3
   timeToApex: 0.42
   fallGravityScale: 1.4
@@ -35,6 +36,7 @@ MonoBehaviour:
   coyoteTime: 0.12
   jumpBuffer: 0.14
   extraAirJumps: 0
+  customGroundJump: 0
   landSquash: 0.2
   leanAmount: 10
   cameraHeight: 2.1

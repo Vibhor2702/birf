@@ -34,3 +34,7 @@ _refs/
 # Agent test probes (outside Assets, not shipped)
 AgentScripts/
 Screenshots/*_tmp*
+
+# Local reference material: other people's work, never published
+refrenches/
+.firecrawl/

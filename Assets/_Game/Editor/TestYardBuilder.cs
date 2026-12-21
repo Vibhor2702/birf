@@ -67,8 +67,8 @@ namespace SantaLost.EditorTools
             Greybox.Box(root, "Ground", new Vector3(0f, -0.5f, 40f), new Vector3(140f, 1f, 160f), Floor);
             for (int i = -6; i <= 6; i++) // 10 m grid lines for judging distance
             {
-                Greybox.Box(root, "GridX", new Vector3(i * 10f, 0.005f, 40f), new Vector3(0.1f, 0.01f, 160f), Grey);
-                Greybox.Box(root, "GridZ", new Vector3(0f, 0.005f, 40f + i * 10f), new Vector3(140f, 0.01f, 0.1f), Grey);
+                Object.DestroyImmediate(Greybox.Box(root, "GridX", new Vector3(i * 10f, 0.005f, 40f), new Vector3(0.1f, 0.01f, 160f), Grey).GetComponent<Collider>());
+                Object.DestroyImmediate(Greybox.Box(root, "GridZ", new Vector3(0f, 0.005f, 40f + i * 10f), new Vector3(140f, 0.01f, 0.1f), Grey).GetComponent<Collider>());
             }
 
             // ramps: 20, 35, 55 degrees

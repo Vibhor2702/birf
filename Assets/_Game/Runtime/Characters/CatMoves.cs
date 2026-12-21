@@ -59,7 +59,7 @@ namespace SantaLost
                 if (n != Vector3.zero && Vector3.Dot(n, lastWallJumpNormal) < 0.7f) { WallJump(n); return; }
             }
 
-            if (mode == Mode.None && !wallRunUsed && !Motor.IsGrounded && Motor.Owner == null && Input.SprintHeld && Motor.HorizontalSpeed >= wallRunMinSpeed)
+            if (mode == Mode.None && !wallRunUsed && !Motor.IsGrounded && Motor.Owner == null && (Input.SprintHeld || Motor.HorizontalSpeed > 9f) && Motor.HorizontalSpeed >= wallRunMinSpeed)
             {
                 Vector3 n = FindWall(out bool side);
                 if (n != Vector3.zero && side) StartWallRun(n);
@@ -154,7 +154,7 @@ namespace SantaLost
                 // keep pressing into the wall and follow it as it bends
                 bool still = Physics.Raycast(Motor.Center, -wallNormal, out var hit, Motor.Set.radius + 0.7f,
                                  Layers.WorldMask, QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.normal.y) < 0.25f;
-                if (!still || modeTime > wallRunMaxTime || !Input.SprintHeld || Motor.IsTouchingGround())
+                if (!still || modeTime > wallRunMaxTime || Motor.MoveInput.sqrMagnitude < 0.05f || Motor.IsTouchingGround())
                 {
                     mode = Mode.None;
                     Motor.Release(this);
@@ -168,10 +168,15 @@ namespace SantaLost
                 float vy = Motor.Velocity.y - Motor.Set.Gravity * wallRunGravity * dt;
                 Motor.Velocity = runDir * speed - wallNormal * 1.5f + Vector3.up * vy;
                 Motor.SetFacing(runDir);
+                Motor.BodyUp = Vector3.Slerp(Vector3.up, wallNormal, 0.35f);
             }
         }
 
-        public override void OnReleased() => mode = Mode.None;
+        public override void OnReleased()
+        {
+            mode = Mode.None;
+            Motor.BodyUp = Vector3.up;
+        }
 
         public override void ResetAbility()
         {

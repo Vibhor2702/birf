@@ -20,10 +20,11 @@ namespace SantaLost
         public float poundSpeed = 38f;
 
         float charge;
-        bool charging, pounding;
+        bool charging, pounding, ploughing;
+        Vector3 keepSpeed;
 
         public override int Priority => 20;
-        public override string Hint => "hold Space: SUPER JUMP   Ctrl in the air: GROUND POUND   LMB: SMASH combo";
+        public override string Hint => "hold Space: SUPER JUMP   Ctrl in the air: GROUND POUND   LMB: SMASH combo   hold Shift: build up a CHARGE";
         public override float Meter => charging ? charge : -1f;
         public float Charge => charge;
 
@@ -54,6 +55,12 @@ namespace SantaLost
             }
         }
 
+        public override void AfterMove(float dt)
+        {
+            if (ploughing) { Motor.Velocity.x = keepSpeed.x; Motor.Velocity.z = keepSpeed.z; }
+            ploughing = false;
+        }
+
         ProceduralRig Body() => GetComponentInChildren<ProceduralRig>();
 
         void Launch()
@@ -61,12 +68,12 @@ namespace SantaLost
             charging = false;
             Motor.SpeedScale = 1f;
             float k = charge < tapThreshold ? 0f : charge;
-            float height = Mathf.Lerp(minJump, maxJump, k * k);
+            float height = Mathf.Lerp(minJump + Motor.SprintCharge * 2.5f, maxJump, k * k);   // a running start always helps
             // released by letting go of the button, so it must not be cut short like a normal jump
             Motor.Jump(height, fullHeight: true);
             if (k > 0f)
             {
-                Motor.AddImpulse(Motor.MoveInput * k * 9f);
+                Motor.AddImpulse(Motor.MoveInput * k * 14f);
                 Effects.Ring(transform.position + Vector3.up * 0.1f, 1.5f + 2.5f * k, new Color(0.4f, 0.9f, 0.3f));
                 App.Camera.Shake(0.1f + 0.3f * k);
                 App.Audio.PlayAt(Sfx.Smash, transform.position, 0.3f + 0.5f * k);
@@ -124,14 +131,18 @@ namespace SantaLost
         public override void OnBump(ControllerColliderHit hit)
         {
             // sprinting into breakables smashes them
-            if (Motor.HorizontalSpeed < Motor.Set.runSpeed * 0.9f) return;
+            float speed = new Vector3(Motor.Velocity.x, 0f, Motor.Velocity.z).magnitude;
+            if (speed < Motor.Set.runSpeed * 0.9f) return;
             var hp = hit.collider.GetComponentInParent<Health>();
             if (hp == null || hp.team == Team.Player) return;
             hp.Apply(new DamageInfo
             {
-                amount = 30f, heavy = true, team = Team.Player, source = gameObject, point = hit.point,
-                knockback = hit.moveDirection * 8f + Vector3.up * 3f,
+                amount = Mathf.Lerp(25f, 80f, Motor.SprintCharge), heavy = true, team = Team.Player, source = gameObject, point = hit.point,
+                knockback = hit.moveDirection * Mathf.Lerp(8f, 20f, Motor.SprintCharge) + Vector3.up * Mathf.Lerp(3f, 9f, Motor.SprintCharge),
             });
+            App.Camera.Shake(0.15f + 0.25f * Motor.SprintCharge);
+            keepSpeed = Motor.Velocity;   // plough through: the smashed thing must not stop the charge
+            ploughing = hp.IsDead;
         }
 
         public override void ResetAbility()

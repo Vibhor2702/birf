@@ -23,6 +23,7 @@ MonoBehaviour:
   walkSpeed: 4.5
   runSpeed: 8.5
   sprintSpeed: 13
+  sprintBuildTime: 0.5
   acceleration: 70
   deceleration: 80
   turnSpeed: 1080
@@ -35,6 +36,7 @@ MonoBehaviour:
   coyoteTime: 0.12
   jumpBuffer: 0.14
   extraAirJumps: 0
+  customGroundJump: 0
   landSquash: 0.3
   leanAmount: 14
   cameraHeight: 1.05

@@ -1,7 +1,7 @@
 # BUILD LOG
 
 ## Current status
-- **Phase:** 2 built and tested (2026-12-21). All four characters work; feel not yet judged by a person. Next: Phase 3, the hub city.
+- **Phase:** 2 plus a feel pass on all movement (2026-12-21), tested; waiting for a person to judge the feel. Next: Phase 3, the hub city.
 - **Build sizes:** WebGL release 9.3 MB (Brotli). **FPS:** Editor 60 (capped). Browser 217 average, slowest frame 12.6 ms (test yard, 1440x900, Intel UHD, window in front).
 - **Repository:** https://github.com/Vibhor2702/birf (public; never commit real photos or the personal message)
 - **Cut list (cut from the top):** rebinding, side activities, cosmetics, extra NPC gags, traffic AI polish, first-person camera in levels, top-down camera, extra enemy types, Level 2 route variants.
@@ -25,6 +25,34 @@
 | 9 | optimise, playtest, ship | **WebGL size** | measure every phase, 100 MB budget |
 
 **Already known limits.** My input tools could not hold the right mouse button last time, so the template's swing has never been tested. Swing and driving feel need your hands on them too.
+
+---
+
+## [2026-12-21] Feel pass: swing, car, movement and camera
+**Asked:** "the swinging is very awkward, the car crashed into invisible walls, everything feels janky; use the references."
+
+**What was wrong**
+- Swing: a stiff fixed-length rope. No pull, no push, dead stop at the end of the rope, and you had to aim every web yourself.
+- Car: its collision box rested on the ground, so 1 cm painted floor lines stopped it dead at 21 m/s. Those were the invisible walls.
+- Characters: same acceleration at every speed, stiff limbs, a camera that ignored speed.
+
+**What changed**
+- `LankySwing` (new): the web yanks you in, pushes you along, holds your heading, bends with your steering, never scrapes the street and lets go near the top of the arc. It finds an anchor by itself. Hold the right mouse button to chain swings; Space leaps off. Walls are glanced along or run up.
+- `Vehicle`: four-wheel spring suspension (body 0.63 m off the ground), tyre grip that turns a slide back into forward speed, body sway, wheels that steer, spin and hop.
+- `CharacterMotor`: quick start that tapers to top speed, turns that bend the path, skids, air steering that keeps launch speed.
+- Baby: sprint builds for 2.4 s into a charge that hits harder and ploughs through crates; footsteps shake the camera. Cat: leans off the wall in a wall-run, and no longer needs Shift held.
+- `ProceduralRig`: eased poses, stride tied to distance, lean and landing squash. Camera trails, pulls back and banks with speed, and lines up behind a swing or the car when the mouse is idle.
+- Menu "Santa Lost/Setup/Reset movement tuning to code defaults" rewrites the character and car assets (this discards hand edits).
+
+**Verification evidence** (Editor Play Mode, scripted input)
+- Swing chain, 100 m down the gantry lane holding one button: 4.6 s, average 22 m/s, never below 15.3, height 3.1 to 14.7 m. Steering 50 degrees in 0.7 s without losing speed. Swinging into the tower ends in a wall climb.
+- Car: 117 m across every painted line with 0 jolts; 0-20 m/s in 1.0 s; drift slips 26 degrees and pulls straight again.
+- Baby charge breaks a crate and keeps 13.6 of 15 m/s. Cat wall-run 16.5 m.
+- All Phase 2 checks repeated and still pass. Camera: 0 clipping frames of 300 in 5 modes. Console: 0 errors.
+
+- Browser: release build 9.4 MB, loads, switches character, no console errors. Movement and fps not measured in the browser this time.
+
+**Not verified:** how it feels to a person; gamepad; first-person clipping.
 
 ---
 

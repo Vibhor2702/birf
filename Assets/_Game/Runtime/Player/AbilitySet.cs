@@ -26,6 +26,8 @@ namespace SantaLost
         public float walkSpeed = 4f;
         public float runSpeed = 7f;
         public float sprintSpeed = 10f;
+        [Tooltip("Seconds of sprinting to reach full sprint speed.")]
+        public float sprintBuildTime = 0.5f;
         public float acceleration = 45f;
         public float deceleration = 55f;
         [Tooltip("Degrees per second. Low values feel heavy.")]

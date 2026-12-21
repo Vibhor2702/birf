@@ -26,7 +26,7 @@ namespace SantaLost
                     s.blurb = "Seven feet of noodle. Swings, clings, zips.";
                     s.menuColor = new Color(0.9f, 0.15f, 0.2f);
                     Body(s, 2.6f, 0.35f, 90f, 1.1f);
-                    Ground(s, 4f, 7.5f, 11f, 45f, 50f, 720f, 0.6f);
+                    Ground(s, 4f, 8f, 12f, 42f, 48f, 720f, 0.7f);
                     Jump(s, 2.3f, 0.42f, 1.4f, 2f);
                     s.cameraHeight = 2.1f; s.leanAmount = 10f; s.landSquash = 0.2f;
                     break;
@@ -53,7 +53,8 @@ namespace SantaLost
                     s.blurb = "Diaper. Rage. Jumps over buildings, punches cars.";
                     s.menuColor = new Color(0.3f, 0.75f, 0.25f);
                     Body(s, 1.5f, 0.55f, 160f, 1.2f);
-                    Ground(s, 3.5f, 6f, 8.5f, 28f, 30f, 360f, 0.35f);
+                    Ground(s, 3.5f, 6.5f, 15f, 26f, 30f, 420f, 0.5f);
+                    s.sprintBuildTime = 2.4f;   // builds into an unstoppable charge
                     Jump(s, 1.3f, 0.32f, 1.8f, 2f);
                     s.cameraHeight = 1.25f; s.leanAmount = 6f; s.landSquash = 0.4f;
                     s.customGroundJump = true;

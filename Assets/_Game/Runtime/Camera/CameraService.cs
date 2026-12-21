@@ -47,7 +47,8 @@ namespace SantaLost
         bool targetHidden;
         Vector3 smoothedPivot, pivotVelocity;
         float currentDistance, trauma, hitStopUntil, lastLookTime;
-        float baseTimeScale = 1f;
+        float baseTimeScale = 1f, rush, roll;
+        CharacterMotor targetMotor;
 
         public event Action<CameraMode> ModeChanged;
 
@@ -55,6 +56,7 @@ namespace SantaLost
         {
             ShowTarget(true);
             Target = target;
+            targetMotor = target != null ? target.GetComponent<CharacterMotor>() : null;
             TargetHeight = headHeight;
             targetRenderers = target != null ? target.GetComponentsInChildren<Renderer>() : Array.Empty<Renderer>();
             if (snap) Snap();
@@ -143,8 +145,11 @@ namespace SantaLost
 
             ReadLook(s, dt);
             Vector3 pivot = Pivot();
+            // the faster we travel, the more the camera trails, pulls back and banks: speed you can feel
+            float pace = TargetSpeed();
+            rush = Mathf.Lerp(rush, Mathf.InverseLerp(9f, 30f, pace), 1f - Mathf.Exp(-3f * dt));
             smoothedPivot = s.followLag > 0f
-                ? Vector3.SmoothDamp(smoothedPivot, pivot, ref pivotVelocity, s.followLag, Mathf.Infinity, dt)
+                ? Vector3.SmoothDamp(smoothedPivot, pivot, ref pivotVelocity, Mathf.Lerp(s.followLag, Mathf.Max(s.followLag, 0.13f), rush), Mathf.Infinity, dt)
                 : pivot;
 
             Vector3 position;
@@ -168,12 +173,15 @@ namespace SantaLost
                     goto default;
                 default:
                     rotation = Quaternion.Euler(Pitch, Yaw, 0f);
-                    Vector3 offset = rotation * new Vector3(s.shoulder, s.height, -s.distance * DistanceScale);
+                    Vector3 offset = rotation * new Vector3(s.shoulder, s.height, -s.distance * DistanceScale * (1f + 0.35f * rush));
                     position = Collide(smoothedPivot, offset, dt);
                     ShowTarget(Vector3.Distance(position, pivot) > 0.9f);
                     break;
             }
 
+            float bank = targetMotor != null && targetMotor.State == MotorState.Swinging ? Vector3.Dot(targetMotor.BodyUp, rotation * Vector3.right) * -9f : 0f;
+            roll = Mathf.Lerp(roll, bank, 1f - Mathf.Exp(-4f * dt));
+            if (Mode != CameraMode.FirstPerson) rotation *= Quaternion.Euler(0f, 0f, roll);
             ApplyShake(ref position, ref rotation, dt);
             Cam.transform.SetPositionAndRotation(position, rotation);
             float speed = TargetSpeed();
@@ -191,11 +199,13 @@ namespace SantaLost
             Yaw += look.x;
             Pitch = Mathf.Clamp(Pitch - look.y, s.minPitch, s.maxPitch);
 
-            if (s.autoAlign && Time.unscaledTime - lastLookTime > 1.2f && TargetSpeed() > 3f)
+            bool swinging = targetMotor != null && targetMotor.State == MotorState.Swinging;
+            bool driving = targetMotor == null;
+            if ((s.autoAlign || swinging) && Mode != CameraMode.TopDown && Time.unscaledTime - lastLookTime > (driving ? 0.5f : 0.9f) && TargetSpeed() > 3f)
             {
                 Vector3 v = TargetVelocity();
                 float want = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
-                Yaw = Mathf.LerpAngle(Yaw, want, 1f - Mathf.Exp(-2f * dt));
+                Yaw = Mathf.LerpAngle(Yaw, want, 1f - Mathf.Exp(-(driving ? 3.5f : 1.6f) * dt));
             }
         }
 
