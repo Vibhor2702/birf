@@ -125,14 +125,20 @@ namespace SantaLost
             if (velocityChange.y > 0.5f) LeaveGround();
         }
 
-        /// <summary>Launch straight up to reach this extra height (uses the motor's own gravity).</summary>
-        public void Jump(float height)
+        /// <summary>
+        /// Launch straight up to reach this extra height (uses the motor's own gravity). Normal jumps get shorter
+        /// if the button is released early; fullHeight jumps (charged jumps, wall-jumps) always reach the height.
+        /// </summary>
+        public void Jump(float height, bool fullHeight = false)
         {
             Velocity.y = Set.JumpVelocity(height) * Mathf.Sqrt(GravityScale);
             LeaveGround();
             jumpedThisAir = true;
+            fullHeightJump = fullHeight;
             Jumped?.Invoke();
         }
+
+        bool fullHeightJump;
 
         public void LeaveGround()
         {
@@ -209,7 +215,11 @@ namespace SantaLost
             // jump: buffered press + ground or coyote time, then air jumps
             if (control && JumpBuffered)
             {
-                if (IsGrounded || CanCoyoteJump)
+                if (Set.customGroundJump && (IsGrounded || CanCoyoteJump))
+                {
+                    // the ability reads the jump button itself
+                }
+                else if (IsGrounded || CanCoyoteJump)
                 {
                     ConsumeJumpBuffer();
                     AirJumpsLeft = Set.extraAirJumps;
@@ -227,7 +237,9 @@ namespace SantaLost
             // gravity: heavier when falling, and when jump is released early (variable jump height)
             if (!IsGrounded)
             {
-                float scale = Velocity.y < 0f ? Set.fallGravityScale : (JumpHeldInput ? 1f : Set.lowJumpGravityScale);
+                if (Velocity.y < 0f) fullHeightJump = false;
+                float scale = Velocity.y < 0f ? Set.fallGravityScale
+                    : (JumpHeldInput || fullHeightJump ? 1f : Set.lowJumpGravityScale);
                 Velocity.y -= Set.Gravity * scale * GravityScale * dt;
                 Velocity.y = Mathf.Max(Velocity.y, -Set.maxFallSpeed);
             }

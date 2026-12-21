@@ -56,6 +56,7 @@ namespace SantaLost
                     Ground(s, 3.5f, 6f, 8.5f, 28f, 30f, 360f, 0.35f);
                     Jump(s, 1.3f, 0.32f, 1.8f, 2f);
                     s.cameraHeight = 1.25f; s.leanAmount = 6f; s.landSquash = 0.4f;
+                    s.customGroundJump = true;
                     break;
             }
             return s;

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27139d06b55ed14585c5af7ba396ded, type: 3}
+  m_Name: baby_punch1
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AttackDef
+  duration: 0.42
+  damage: 22
+  knockback: 11
+  upward: 0.3
+  heavy: 1
+  stunSeconds: 0
+  next: {fileID: 11400000, guid: c96a8fe2f24da8e4685e295b550af52c, type: 2}
+  events:
+  - type: 9
+    start: 0
+    end: 0
+    value: 0
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 0
+    start: 0.14
+    end: 0.22
+    value: 0
+    offset: {x: 0, y: 0.9, z: 1}
+    radius: 1
+    sound: 0
+  - type: 2
+    start: 0.22
+    end: 0.42
+    value: 0
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 4
+    start: 0.15
+    end: 0.15
+    value: 0.15
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 5
+    start: 0.15
+    end: 0.15
+    value: 0.06
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0

@@ -44,6 +44,8 @@ namespace SantaLost
         public float coyoteTime = 0.12f;
         public float jumpBuffer = 0.14f;
         public int extraAirJumps;
+        [Tooltip("The character's ability handles ground jumps itself (Baby Smash's charged jump).")]
+        public bool customGroundJump;
 
         [Header("Feel")]
         public float landSquash = 0.25f;

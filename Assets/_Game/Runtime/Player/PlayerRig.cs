@@ -17,8 +17,15 @@ namespace SantaLost
         public AbilitySet Set { get; private set; }
         public PlayerAbility[] Abilities { get; private set; } = Array.Empty<PlayerAbility>();
 
+        /// <summary>Click-to-capture the mouse. Automated tests switch it off so a real mouse can't steer the camera.</summary>
+        public static bool AutoCaptureMouse { get; set; } = true;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Current = null;
+        static void ResetStatics()
+        {
+            Current = null;
+            AutoCaptureMouse = true;
+        }
 
         public static PlayerRig Spawn(CharacterId id, Vector3 position, Quaternion rotation)
         {
@@ -26,6 +33,8 @@ namespace SantaLost
             var go = new GameObject("Player_" + id);
             go.transform.position = position;
             go.AddComponent<CharacterController>();
+            go.AddComponent<Health>();
+            go.AddComponent<AttackRunner>();
             AddAbilities(go, id);
             var rig = go.AddComponent<PlayerRig>();
             rig.Set = set;
@@ -34,22 +43,27 @@ namespace SantaLost
             rig.Abilities = go.GetComponents<PlayerAbility>();
             rig.Body = CharacterBodies.Build(id, go.transform);
             rig.Body.Bind(rig.Motor);
+            go.GetComponent<PlayerCombat>().BindRig(rig.Body);
             Layers.SetRecursive(go, Layers.Player);
             rig.Motor.Teleport(position, rotation);
             rig.Motor.Landed += rig.OnLanded;
             rig.Motor.Jumped += () => App.Audio.Play(Sfx.Jump, 0.6f);
 
             Current = rig;
+            App.Input.UseGameplay();
             App.Camera.SetTarget(go.transform, set.cameraHeight);
             return rig;
         }
 
         static void AddAbilities(GameObject go, CharacterId id)
         {
+            var combat = go.AddComponent<PlayerCombat>();
             switch (id)
             {
-                case CharacterId.KungFuCat: go.AddComponent<CatMoves>(); break;
-                // Phase 2: web swing / car + gun / charged jump + smash
+                case CharacterId.KungFuCat: go.AddComponent<CatMoves>(); combat.firstAttack = "cat_jab1"; break;
+                case CharacterId.LankyWebSlinger: go.AddComponent<LankyMoves>(); combat.firstAttack = "lanky_punch1"; break;
+                case CharacterId.CyberDriver: go.AddComponent<CyberMoves>(); break;
+                case CharacterId.BabySmash: go.AddComponent<BabyMoves>(); combat.firstAttack = "baby_punch1"; break;
             }
         }
 
@@ -79,7 +93,7 @@ namespace SantaLost
             if (input == null || Motor == null) return;
 
             // capture the mouse on click; Escape frees it (the pause menu arrives in Phase 8)
-            if (Cursor.lockState != CursorLockMode.Locked && UnityEngine.InputSystem.Mouse.current != null
+            if (AutoCaptureMouse && Cursor.lockState != CursorLockMode.Locked && UnityEngine.InputSystem.Mouse.current != null
                 && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame && Time.timeScale > 0f)
                 SetCursorLocked(true);
             if (input.PausePressed) SetCursorLocked(false);

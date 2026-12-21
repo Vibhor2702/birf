@@ -30,8 +30,12 @@ namespace SantaLost
         bool airDashUsed;
         bool wallRunUsed;   // one wall-run per airtime; landing or a wall-jump earns another
 
+        AttackRunner runner;
+
         public override int Priority => 20;
-        public override string Hint => "Shift+jump along a wall: WALL-RUN   Space on a wall: WALL-JUMP   Q: DASH";
+        public override string Hint => "Shift+jump along a wall: WALL-RUN   Space on a wall: WALL-JUMP   Q: DASH   LMB: COMBO   RMB: FLYING KICK";
+
+        protected override void OnBind() => runner = GetComponent<AttackRunner>();
         public override float Meter => Mathf.Clamp01(1f - (nextDash - Time.time) / dashCooldown);
 
         public override void Tick(float dt)
@@ -39,6 +43,15 @@ namespace SantaLost
             if (Motor.IsGrounded) { airDashUsed = false; wallRunUsed = false; lastWallJumpNormal = Vector3.zero; }
 
             if (Input.AbilityPressed && Time.time >= nextDash && (Motor.IsGrounded || !airDashUsed)) StartDash();
+
+            // flying kick: a lunging, briefly invulnerable kick toward the crosshair (combat timeline)
+            if (Input.SpecialPressed && Motor.Owner == null && runner != null && !runner.Busy)
+            {
+                Vector3 f = App.Camera.Cam.transform.forward;
+                f.y = 0f;
+                Motor.SetFacing(f, instant: true);
+                if (runner.TryStart(AttackLibrary.Get("cat_flykick")) && !Motor.IsGrounded) Motor.Velocity.y = Mathf.Max(Motor.Velocity.y, 2f);
+            }
 
             if (!Motor.IsGrounded && !Motor.CanCoyoteJump && Input.JumpPressed && mode != Mode.Dash && Time.time >= nextWallJump)
             {
@@ -115,7 +128,7 @@ namespace SantaLost
             nextWallJump = Time.time + wallJumpCooldown;
             Vector3 carry = Vector3.ProjectOnPlane(new Vector3(Motor.Velocity.x, 0f, Motor.Velocity.z), normal) * 0.6f;
             Motor.Velocity = normal * wallJumpAway + carry;
-            Motor.Jump(wallJumpHeight);
+            Motor.Jump(wallJumpHeight, fullHeight: true);
             Motor.SetFacing(Motor.Velocity, instant: true);
             App.Audio.Play(Sfx.Jump, 0.9f);
         }

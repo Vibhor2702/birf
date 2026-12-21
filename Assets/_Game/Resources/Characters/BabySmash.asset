@@ -35,6 +35,7 @@ MonoBehaviour:
   coyoteTime: 0.12
   jumpBuffer: 0.14
   extraAirJumps: 0
+  customGroundJump: 1
   landSquash: 0.4
   leanAmount: 6
   cameraHeight: 1.25

@@ -1,8 +1,8 @@
 # BUILD LOG
 
 ## Current status
-- **Phase:** 1 tested in the Editor (2026-12-21): measurements pass, feel not yet judged by a human. Next: Phase 2.
-- **Build sizes:** WebGL release 9.3 MB (Brotli, test yard). **FPS:** Editor 60. Browser not measured yet (the test tab was in the background, so it was throttled).
+- **Phase:** 2 built and tested (2026-12-21). All four characters work; feel not yet judged by a person. Next: Phase 3, the hub city.
+- **Build sizes:** WebGL release 9.3 MB (Brotli). **FPS:** Editor 60 (capped). Browser 217 average, slowest frame 12.6 ms (test yard, 1440x900, Intel UHD, window in front).
 - **Repository:** https://github.com/Vibhor2702/birf (public; never commit real photos or the personal message)
 - **Cut list (cut from the top):** rebinding, side activities, cosmetics, extra NPC gags, traffic AI polish, first-person camera in levels, top-down camera, extra enemy types, Level 2 route variants.
 - **Cut so far:** nothing.
@@ -25,6 +25,50 @@
 | 9 | optimise, playtest, ship | **WebGL size** | measure every phase, 100 MB budget |
 
 **Already known limits.** My input tools could not hold the right mouse button last time, so the template's swing has never been tested. Swing and driving feel need your hands on them too.
+
+---
+
+## [2026-12-21] Phase 2: all four characters and the combat timeline
+**Prompt asked:** the other three characters (swing, car and gun, charged jump and smash). Gate: each feels distinct in 10 seconds.
+
+**What was built**
+- Combat: `Health` + `DamageInfo` (teams, heavy hits, difficulty scaling, god mode), `AttackDef` + `AttackRunner` (timed windows: hitbox, lunge, invulnerable, cancel, shake, hit-stop, vulnerable), `AttackLibrary`, `Breakable`, `TrainingDummy`, pooled `Effects`, `PlayerCombat`.
+- Data assets: 10 attacks in `Resources/Attacks`, car handling in `Resources/Cars`, characters in `Resources/Characters`.
+- `LankyMoves` (rope swing, climb, zip, yank), `CyberMoves` (blaster with heat and ammo, aim, air dash, summon or jack a car), `BabyMoves` (charged jump, ground pound, sprint-smash), Cat combo and flying kick.
+- `Vehicle`: one arcade car for the player and, later, traffic.
+- Test yard: dummies, crates, heavy-only walls, swing gantries, a parked car, a ground-pound switch with a lift. Keys 1-4 switch character; the readout shows fps.
+
+**Bugs found by testing and fixed**
+- Charged jumps were cut to half height, because letting go of the button counted as a short hop.
+- The ground pound made no shockwave and pressed no switches: the landing event never fired after a pound.
+- The blaster cooled while firing, so it never overheated.
+- The yank could pick a crate hidden behind the enemy. It now needs line of sight and prefers enemies.
+- Switching character while driving would have left the controls in car mode.
+
+**Verification evidence** (Editor Play Mode, scripted input; test scripts are local and not in the repository)
+- Cat: 3 of 3 combo hits, flying kick 5.2 m and hits. Wall-jump shaft climbed in 10 jumps.
+- Lanky: swing up to 36.6 m/s, 33 m covered; climb; zip 8.3 m up; yank hits 5 of 5 dummies.
+- Cyber: 11 of 12 shots hit, overheats after 12 shots (1.48 s); air dash 4.8 m; car 27 m/s after 2 s, stays upright, clean exit.
+- Baby: tap 1.2 m, full charge 21.7 m, pound from 20.6 m, breaks a heavy wall, raises the lift 6 m.
+- Camera: 0 clipping frames out of 300 in each of 5 modes (first-person not tested).
+- Console: 0 errors, 0 warnings. Screenshots: `Screenshots/p2_*.png`.
+- Browser: all four characters load and switch. Measured over 6 s while a person was playing: 217 fps average, median frame 4.2 ms, 95% under 8.3 ms, slowest 12.6 ms.
+- Browser-only bug fixed: code stripping removed `SphereCollider`; `Assets/_Game/link.xml` keeps the primitive colliders.
+- The Claude app side panel blocks mouse capture, so camera look needs a normal browser such as Chrome.
+
+**Tuning values:** walls-only damage threshold 20 and heavy; blaster 11 damage, 0.12 s interval, 0.085 heat per shot; car 32 m/s top speed, grip 8, handbrake grip 1.5.
+
+**Known issues / not verified**
+- Whether each character *feels* distinct and good needs a person to play them. Swing and driving matter most.
+- Gamepad untested. First-person mode not covered by the clipping test.
+- Lanky's swing can rise slightly above its anchor beam (22.4 m against a 20.5 m beam).
+- Grab and throw for Baby Smash is not built. It is planned with the lankies (Phase 6).
+
+**Cut list status:** nothing cut.
+
+**Next**
+1. Your verdict on how the four characters feel.
+2. Phase 3: the hub city.
 
 ---
 

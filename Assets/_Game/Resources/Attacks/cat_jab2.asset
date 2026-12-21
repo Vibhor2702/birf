@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27139d06b55ed14585c5af7ba396ded, type: 3}
+  m_Name: cat_jab2
+  m_EditorClassIdentifier: Game.Runtime::SantaLost.AttackDef
+  duration: 0.26
+  damage: 10
+  knockback: 5
+  upward: 0.3
+  heavy: 0
+  stunSeconds: 0
+  next: {fileID: 11400000, guid: 41465a56c47df5f4a8eff51c7ace4766, type: 2}
+  events:
+  - type: 9
+    start: 0
+    end: 0
+    value: 1
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 3
+    start: 0.02
+    end: 0.09
+    value: 5
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 0
+    start: 0.06
+    end: 0.13
+    value: 0
+    offset: {x: 0, y: 0.65, z: 0.65}
+    radius: 0.55
+    sound: 0
+  - type: 2
+    start: 0.12
+    end: 0.26
+    value: 0
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0
+  - type: 5
+    start: 0.07
+    end: 0.07
+    value: 0.03
+    offset: {x: 0, y: 0, z: 0}
+    radius: 0
+    sound: 0

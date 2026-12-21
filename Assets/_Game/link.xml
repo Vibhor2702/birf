@@ -1,0 +1,10 @@
+<linker>
+  <!-- GameObject.CreatePrimitive adds these colliders by name, so code stripping cannot see that they are used.
+       Without this, browser builds log "Can't add component because class 'SphereCollider' doesn't exist". -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>
